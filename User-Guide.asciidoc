@@ -67,7 +67,7 @@ _Maven_
 ----
 
 _Gradle_
-[source]
+[source, groovy]
 ----
 dependencies {
   compile "com.sabre.oss.yare:yare-engine:$yareVersion"
@@ -565,7 +565,7 @@ _Maven_
 ----
 
 _Gradle_
-[source]
+[source, groovy]
 ----
 dependencies {
   compile "com.sabre.oss.yare:yare-engine:$yareVersion"
@@ -738,7 +738,7 @@ _Maven_
 ----
 
 _Gradle_
-[source]
+[source, groovy]
 ----
 dependencies {
   compile "com.sabre.oss.yare:yare-engine:$yareVersion"

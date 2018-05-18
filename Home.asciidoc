@@ -53,8 +53,8 @@ Its job is to evaluate rules using input facts and provide result of this comput
 
 === The Basics
 So where do we get started? Just like learning any programming language starts with _Hello world!_
-example so will we stick to this tradition but in more rule-based manner.
-In order to use YARE we need to add proper dependency:
+example so we will stick to this tradition but in more rule-based manner.
+In order to use YARE we need to add a proper dependency:
 
 _Maven_
 [source, xml]
@@ -269,13 +269,13 @@ List<Rule> rule = Collections.singletonList(
                 .fact("hotel", Hotel.class)
                 .predicate(
                         equal(
-                                field("hotel.chainCode", String.class),
+                                value("${hotel.chainCode}"),
                                 value("HH")
                         )
                 )
                 .action("collect",
-                        param("context", reference("ctx")),
-                        param("fact", reference("hotel")))
+                        param("context", value("${ctx}")),
+                        param("fact", value("${hotel}")))
                 .build()
 );
 ----
@@ -305,8 +305,8 @@ There are few new capabilities of YARE presented in this rule. Let's describe ea
 
 ===== Referring to a field
 As you can see, we can refer to field of our fact, which is pretty handy operation. To do this
-you should use function `Operand<T> field(String field, Class<T> type)`. As a first parameter you should pass path to a field of
-the fact. Second parameter is a type of the field you are referring to.
+you should use function `ExpressionOperand<T> value(String value)`. As a parameter you should pass path to a field of
+the fact (e.g. `${fact.field}`). Please notice that additional `${}` notation is used here.
 
 ===== Chaining dot operator
 You may be wondering if it is possible to refer in nested fact structure using multiple dots.
@@ -318,7 +318,7 @@ Let's say Itinerary is the fact that you are using in rule. Let's also say that 
 
 image:images/chaining.dot.png["Fact structure"]
 
-In YARE we are able to refer to field like this `field("itinerary.airlines.flights.name", List.class)`.
+In YARE we are able to refer to field like this `value("${itinerary.airlines.flights.name}")`.
 As a result we will get `Collection<String>` containing objects marked with red rectangle.
 
 image:images/chaining.dot.marked.png["Chaining dot operator"]
@@ -329,14 +329,14 @@ For more details please head to: <<field-referring-rules, How to refer to field>
 ====== [*] operator
 If your reference ends with collection you can use `[*]` operator.
 What is it for?
-We will use above fact structure as an example and we will be referring like this `field("itinerary.airlines.flights", List.class)`.
+We will use above fact structure as an example and we will be referring like this `value("${itinerary.airlines.flights}")`.
 Of course, as a result we expect objects within red rectangle.
 
 image:images/chaining.dot.flatten.png["Chaining dot operator flatten operator"]
 
 In this case our result will be type Collection<Collection<Flight>> right? We will collect elements from specified level of tree into list.
 Since you know how result will look like, let's approach this problem different way. We will use `[\*]` operator like this
-`field("itinerary.airlines.flights[*]", List.class)`.
+`value("${itinerary.airlines.flights[*]}")`.
 Of course elements will be collected from the same level, but with slight distinction. Instead of getting Collection<Collection<Flight>>,
 this operation will return Collection<Flight>. Nested lists will be flatten.
 
@@ -358,7 +358,7 @@ To be exact, inner lists will be traversed from left to right and each element o
 In case you would like to pass reference to an object to your function or action you should do this in the following way.
 Of course it is parameter so you have to use `<T> Parameter<T> param(String name, Operand<T> operand)` method.
 First parameter should be a `String` with description of the parameter. Next we want to pass reference to a fact so we use method
-`<T> Operand<T> fact(Class<T> type)`. In this situation we are passing `Hotel` which is processed by our rule. When it comes to functions,
+`ExpressionOperand<T> value(String value)` executed as `value("${factName}")`. In this situation we are passing `Hotel` which is processed by our rule. When it comes to functions,
 it looks identical.
 
 ==== Rules Engine
@@ -477,19 +477,19 @@ List<Rule> rule = Collections.singletonList(
                 .predicate(
                         and(
                                 lessOrEqual(
-                                        field("flight.price"),
+                                        value("${flight.price}"),
                                         value(new BigDecimal(100))
                                 ),
                                 less(
                                         function("getDiffInHours", Long.class,
-                                                param("date", field("flight", "dateOfDeparture"))),
+                                                param("date", value("${flight.dateOfDeparture}"))),
                                         value(24L)
                                 )
                         )
                 )
                 .action("collect",
-                        param("context", reference("ctx")),
-                        param("fact", reference("flight")))
+                        param("context", value("${ctx}")),
+                        param("fact", value("${flight}")))
                 .build()
 );
 ----
@@ -586,13 +586,13 @@ List<Rule> rules = Collections.singletonList(
                         equal(
                                 function("concat", String.class,
                                         param("str1", value("Chain code:")),
-                                        param("str2", field("hotel.chainCode"))),
+                                        param("str2", value("${hotel.chainCode}"))),
                                 value("Chain code:HH")
                         )
                 )
                 .action("collect",
-                        param("context", reference("ctx")),
-                        param("fact", reference("hotel")))
+                        param("context", value("${ctx}")),
+                        param("fact", value("${hotel}")))
                 .build()
 );
 ----
@@ -640,19 +640,19 @@ Rule rule = RuleDsl.ruleBuilder()
         .predicate(
                 and(
                         lessOrEqual(
-                                field("flight.price"),
+                                value("${flight.price}"),
                                 value(new BigDecimal(100))
                         ),
                         less(
                                 function("getDiffInHours", Long.class,
-                                        param("date", field("flight", "dateOfDeparture"))),
+                                        param("date", value("${flight.dateOfDeparture}"))),
                                 value(24L)
                         )
                 )
         )
         .action("collect",
-                param("context", reference("ctx")),
-                param("fact", reference("flight")))
+                param("context", value("${ctx}")),
+                param("fact", value("${flight}")))
         .build();
 ----
 
@@ -666,13 +666,13 @@ Rule rule = RuleDsl.ruleBuilder()
     <Predicate>
         <And>
             <Operator type="less-or-equal">
-                <Field path="price" ref="flight"/>
+                <Value>${flight.price}</Value>
                 <Value type="java.math.BigDecimal">100</Value>
             </Operator>
             <Operator type="less">
                 <Function name="getDiffInHours" returnType="java.lang.Long">
                     <Parameter name="date">
-                        <Field path="dateOfDeparture" ref="flight"/>
+                        <Value>${flight.dateOfDeparture}</Value>
                     </Parameter>
                 </Function>
                 <Value type="java.lang.Long">24</Value>
@@ -681,10 +681,10 @@ Rule rule = RuleDsl.ruleBuilder()
     </Predicate>
     <Action name="collect">
         <Parameter name="context">
-            <Reference ref="ctx"/>
+            <Value>${ctx}</Value>
         </Parameter>
         <Parameter name="fact">
-            <Reference ref="flight"/>
+            <Value>${flight}</Value>
         </Parameter>
     </Action>
 </Rule>
@@ -705,19 +705,19 @@ Rule rule = RuleDsl.ruleBuilder()
         .predicate(
                 and(
                         lessOrEqual(
-                                field("flight.price", BigDecimal.class),
+                                value("${flight.price}"),
                                 value(new BigDecimal(100))
                         ),
                         less(
                                 function("getDiffInHours", Long.class,
-                                        param("date", field("flight", "dateOfDeparture"))),
+                                        param("date", value("${flight.dateOfDeparture}"))),
                                 value(24L)
                         )
                 )
         )
         .action("collect",
-                param("context", reference("ctx")),
-                param("fact", reference("flight")))
+                param("context", value("${ctx}")),
+                param("fact", value("${flight}")))
         .build(false);
 ----
 
@@ -761,13 +761,13 @@ For example.
     <Predicate>
         <And>
             <Operator type="less-or-equal">
-                <Field path="price" ref="flight"/>
+                <Value>${flight.price}</Value>
                 <Value type="java.math.BigDecimal">100</Value>
             </Operator>
             <Operator type="less">
                 <Function name="getDiffInHours">
                     <Parameter name="date">
-                        <Field path="dateOfDeparture" ref="flight"/>
+                        <Value>${flight.dateOfDeparture}</Value>
                     </Parameter>
                 </Function>
                 <Value type="java.lang.Long">24</Value>
@@ -776,10 +776,10 @@ For example.
     </Predicate>
     <Action name="collect">
         <Parameter name="context">
-            <Reference ref="ctx"/>
+            <Value>${ctx}</Value>
         </Parameter>
         <Parameter name="fact">
-            <Reference ref="flight"/>
+            <Value>${flight}</Value>
         </Parameter>
     </Action>
 </Rule>
@@ -873,11 +873,8 @@ Operand<Car> car = RuleDsl.value(new Car("Audi", 2017));
 CollectionOperand<Car> cars = RuleDsl.values(Car.class, new Car("Jeep", 2015), new Car("Mitsubishi", 2010));
 ----
 
-So, why do we differentiate build-in and custom type operands?
-
-Although the operand creation API is the same, under the hood, build-in and custom type representations in `Rule` object are different.
-Build-in supported types are represented in `Rule` in textual form (so, can be easily marshaled to XML) while custom types are stored in their original form as Java instances.
-To make them marshallable we have to adjust them to the chosen marshalling format/technology.
+Please notice that all operands have to be marshallable. We would like to highlight the fact that
+custom type operands require adjustment to the chosen marshalling format/technology.
 
 ==== XML
 
@@ -946,15 +943,15 @@ List<Rule> hotelRule = Collections.singletonList(
                 .predicate(
                         not(
                                 equal(
-                                        field("hotel.chainCode", String.class),
+                                        value("${hotel.chainCode}"),
                                         value("AH")
                                 )
                         )
 
                 )
                 .action("collect",
-                        param("context", reference("ctx")),
-                        param("fact", reference("hotel")))
+                        param("context", value("${ctx}")),
+                        param("fact", value("${hotel}")))
                 .build()
 );
 
@@ -966,20 +963,20 @@ List<Rule> flightRule = Collections.singletonList(
                         not(
                                 or(
                                         lessOrEqual(
-                                                field("flight.price", BigDecimal.class),
+                                                value("${flight.price}"),
                                                 value(new BigDecimal(100))
                                         ),
                                         less(
                                                 function("getDiffInHours", Long.class,
-                                                        param("date", field("flight", "dateOfDeparture"))),
+                                                        param("date", value("${flight.dateOfDeparture}"))),
                                                 value(24L)
                                         )
                                 )
                         )
                 )
                 .action("collect",
-                        param("context", reference("ctx")),
-                        param("fact", reference("flight")))
+                        param("context", value("${ctx}")),
+                        param("fact", value("${flight}")))
                 .build()
 );
 ----
@@ -1015,7 +1012,7 @@ to same, concrete `Rule`. This time we are doing something a bit different. We m
 ==== Session
 
 IMPORTANT: When you create session, rules will remain the same despite possible changes. If you want to modify rules and work on
-updated ones you have to create new session.
+updated ones you have to create a new session.
 
 At this point you may wonder what exactly does it change and what are those URIs. URI is this mysterious `String`
 from session creation.
@@ -1125,25 +1122,23 @@ List<Rule> rules = Arrays.asList(
                 .fact("airline", Airline.class)
                 .predicate(
                         equal(
-                                field("airline.name", String.class),
+                                value("${airline.name}"),
                                 value("Lufthansa")
                         )
                 )
                 .action("setFlag",
-                        param("airlineFact", reference("airline")),
+                        param("airlineFact", value("${airline}")),
                         param("value", value(true)))
                 .build(),
         RuleDsl.ruleBuilder()
                 .name("Rule matching when rejected flag set to true")
                 .fact("airline", Airline.class)
                 .predicate(
-                        isTrue(
-                                field("airline.rejected", Boolean.class)
-                        )
+                        value("${airline.rejected}")
                 )
                 .action("collect",
-                        param("context", reference("ctx")),
-                        param("fact", reference("airline")))
+                        param("context", value("${ctx}")),
+                        param("fact", value("${airline}")))
                 .build()
 );
 ----
@@ -1162,7 +1157,7 @@ RulesEngine rulesEngine = new RulesEngineBuilder()
         .build();
 ----
 
-What if different is that we are using `DefaultRulesExecutorBuilder withSequentialMode(boolean sequentialMode)`
+What is different is that we are using `DefaultRulesExecutorBuilder withSequentialMode(boolean sequentialMode)`
 method. It is responsible for setting mode where rules and actions are executed in order of addition to rules engine. By default this flag is set
 to `false`, so rules engine may take effort to optimize rules execution. That is the reason why order of execution is not guaranteed.
 

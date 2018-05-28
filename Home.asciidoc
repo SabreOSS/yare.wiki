@@ -690,6 +690,63 @@ Rule rule = RuleDsl.ruleBuilder()
 </Rule>
 ----
 
+=== Simplified type aliases
+
+When working with marshalled formats like XML it is required to specify types of variables used within rule definition.
+By default all of the types are specified with its fully qualified name (e.g. `java.math.BigDecimal`).
+This may be found cumbersome, especially for well-know or common types wildly used in rule definitions.
+Therefore, YARE provides type aliases. Aliases may be used as simplified type representation.
+
+==== Example:
+Attribute definition with fully qualified type name:
+[source,xml]
+----
+<Attribute name="ruleName" value="Rule matching when..." type="java.lang.String"/>
+----
+
+Attribute definition with alias type:
+[source,xml]
+----
+<Attribute name="ruleName" value="Rule matching when..." type="String"/>
+----
+
+==== Default aliases
+Following aliases are available by default:
+
+|===
+
+| *Alias*               | *Type names*
+
+| `Object`              | `java.lang.Object`
+| `String`              | `java.lang.String`
+| `Integer`             | `java.lang.Integer`
+| `Long`                | `java.lang.Long`
+| `Double`              | `java.lang.Double`
+| `Boolean`             | `java.lang.Boolean`
+| `Byte`                | `java.lang.Byte`
+| `Short`               | `java.lang.Short`
+| `Character`           | `java.lang.Character`
+| `Float`               | `java.lang.Float`
+| `Void`                | `java.lang.Void`
+
+| `int`                 | `int`
+| `long`                | `long`
+| `double`              | `double`
+| `boolean`             | `boolean`
+| `byte`                | `byte`
+| `short`               | `short`
+| `char`                | `char`
+| `float`               | `float`
+| `void`                | `void`
+
+| `ZonedDateTime`       | `java.time.ZonedDateTime`
+
+| `List`                | `java.util.List`
+| `Map`                 | `java.util.Map`
+| `Set`                 | `java.util.Set`
+
+|===
+
 === Rule validation
 Another worth mentioning feature of Java Rules Engine is rule validation.
 
@@ -814,13 +871,13 @@ Let's list them all:
 
 |===
 
-| *Build-in supported type* | *String representation example(s)*
-| `java.lang.Boolean`       |  `true` , `false`
-| `java.lang.Integer`       |  `21682653`
-| `java.lang.Long`          |  `1910928874`
-| `java.lang.String`        |  `any string`
-| `java.math.BigDecimal`    |  `-123.20`
-| `java.time.ZonedDateTime` |  `2012-12-02T11:15:00+00:00`
+| *Build-in supported type* | *Type alias*    | *String representation example(s)*
+| `java.lang.Boolean`       | `Boolean`       | `true` , `false`
+| `java.lang.Integer`       | `Integer`       | `21682653`
+| `java.lang.Long`          | `Long`          | `1910928874`
+| `java.lang.String`        | `String`        | `any string`
+| `java.math.BigDecimal`    |                 | `-123.20`
+| `java.time.ZonedDateTime` | `ZonedDateTime` | `2012-12-02T11:15:00+00:00`
 
 |===
 

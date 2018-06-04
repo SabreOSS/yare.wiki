@@ -568,7 +568,7 @@ _Gradle_
 [source, groovy]
 ----
 dependencies {
-  compile "com.sabre.oss.yare:yare-engine:$yareVersion"
+  compile "com.sabre.oss.yare:yare-invoker-js:$yareVersion"
 }
 ----
 
@@ -798,7 +798,7 @@ _Gradle_
 [source, groovy]
 ----
 dependencies {
-  compile "com.sabre.oss.yare:yare-engine:$yareVersion"
+  compile "com.sabre.oss.yare:yare-serializer-xml:$yareVersion"
 }
 ----
 
@@ -862,6 +862,94 @@ As a result of validation we get `com.sabre.oss.yare.engine.model.validator.Vali
 level (ERROR/WARNING/INFO), as well as String with message code (e.g. "`rule.attribute.attributes-not-unique`").
 
 TIP: To avoid runtime errors caused by inappropriate rule format, validate each rule as shown above.
+
+==== JSON Schema validation
+For the user's convenience JSON schema validator has been implemented and made available as part of `yare-serializer-json` module.
+
+_Maven_
+[source, xml]
+----
+<dependency>
+    <groupId>com.sabre.oss.yare</groupId>
+    <artifactId>yare-serializer-json</artifactId>
+    <version>${yare.version}</version>
+</dependency>
+----
+
+_Gradle_
+[source, groovy]
+----
+dependencies {
+  compile "com.sabre.oss.yare:yare-serializer-json:$yareVersion"
+}
+----
+
+In order to validate rules array JSON it is required to instantiate `com.sabre.oss.yare.serializer.json.validator.JsonSchemaValidator` class and call its `SchemaValidationResults validate(String json)` method.
+
+Validation is based on single JSON schema file available within the very same package as resource file `schema/v0.1/yare-rules.json`.
+
+Validation result is represented by `com.sabre.oss.yare.serializer.json.validator.SchemaValidationResults` object which simply wraps list of `SchemaValidationError` objects containing descriptions of violations found in given JSON.
+
+===== Example
+Given JSON contains 3 violations:
+
+* There is an actions section missing
+* Facts section is empty
+* Attribute has invalid `type` property type
+
+[source,JavaScript]
+----
+rules = [
+  {
+    "attributes": [
+      {
+        "name": "ruleName",
+        "value": "Name of the rule",
+        //type should have a string type
+        "type": {}
+      }
+    ],
+    //must not be empty
+    "facts": [],
+    "predicate": {
+      "equal": [
+        {
+          "value": true,
+          "type": "Boolean"
+        },
+        {
+          "function": {
+            "name": "isPositive",
+            "returnType": "Boolean",
+            "parameters": [
+              {
+                "name": "value",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ]
+    }
+    //actions section is not defined
+  }
+]
+----
+
+JSON may be passed as a String argument to the validator:
+[source, java]
+----
+String json = ...
+SchemaValidationResults results = validator.validate(json);
+----
+
+Response structure will contain three `SchemaValidationError` objects with following messages:
+
+* `#/0/attributes/0/type: expected type: String, found: JSONObject`
+* `#/0/facts: expected minimum item count: 1, found: 0`
+* `#/0: required key [actions] not found`
+
+TIP: As JSON rules are not validated with schema by default, in order to avoid runtime errors caused by inappropriate JSON format, validate each rule as shown above.
 
 === Operands in rules
 

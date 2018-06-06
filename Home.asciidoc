@@ -24,7 +24,7 @@ Beyond the advantages of business rules engines YARE makes its own contribution 
 * YARE allows sequential evaluation, which is useful when it comes to modifying facts during execution
 * YARE allows function evaluation in condition segment of rule
 * YARE is using three-valued logic (true/false/null)
-* YARE provides XML converter for rules
+* YARE provides XML/JSON converters for rules
 
 === How it works
 YARE works similarly to database. Rules are equivalent to database queries. Facts can be treated as database
@@ -620,14 +620,17 @@ What is important is that JavaScript can be used for both functions and actions.
 === Rule formats
 Until now we have been using rules created directly using Java DSL.
 
-.YARE allows two methods of rule modeling
+.YARE allows three methods of rule modeling:
 
-. Using Java DSL
+. Java DSL
 
-. Using XML format
+. XML
 
-If you decide to create rules using XML format, we are providing converter allowing marshalling and unmarshalling rules.
-In order to use it please head to `com.sabre.oss.yare.serializer.xml.RuleToXmlConverter` class.
+. JSON
+
+If you decide to create rules using XML or JSON format, we are providing converters allowing marshalling and unmarshalling rules.
+In order to use it please head to `com.sabre.oss.yare.serializer.xml.RuleToXmlConverter` class or
+`com.sabre.oss.yare.serializer.json.RuleToJsonConverter` class.
 
 As an example we will present same rule using all of above formats.
 
@@ -688,6 +691,56 @@ Rule rule = RuleDsl.ruleBuilder()
         </Parameter>
     </Action>
 </Rule>
+----
+
+==== JSON
+[source,json]
+----
+{
+  "attributes" : [ {
+    "name" : "ruleName",
+    "value" : "Rule matching when flight departs in 24h and it's price is less or equal 100$",
+    "type" : "String"
+  } ],
+  "facts" : [ {
+    "name" : "flight",
+    "type" : "com.sabre.oss.yare.documentation.userguide.Flight"
+  } ],
+  "predicate" : {
+    "and" : [ {
+      "less-or-equal" : [ {
+        "value" : "${flight.price}"
+      }, {
+        "value" : 100,
+        "type" : "java.math.BigDecimal"
+      } ]
+    }, {
+      "less" : [ {
+        "function" : {
+          "name" : "getDiffInHours",
+          "returnType" : "Long",
+          "parameters" : [ {
+            "name" : "date",
+            "value" : "${flight.dateOfDeparture}"
+          } ]
+        }
+      }, {
+        "value" : 24,
+        "type" : "Long"
+      } ]
+    } ]
+  },
+  "actions" : [ {
+    "name" : "collect",
+    "parameters" : [ {
+      "name" : "context",
+      "value" : "${ctx}"
+    }, {
+      "name" : "fact",
+      "value" : "${flight}"
+    } ]
+  } ]
+}
 ----
 
 === Simplified type aliases
@@ -782,7 +835,9 @@ If you try to create above rule with validation enabled, `IllegalStateException`
 "`[ERROR] Attribute Error: "ruleName" was not specified`" message will be thrown.
 
 ==== XML
-Fist of all add dependency to `yare-serializer-xml` module to your project.
+First of all add dependency to appropriate YARE module to your project.
+
+. For XML:
 
 _Maven_
 [source, xml]
@@ -798,18 +853,38 @@ _Gradle_
 [source, groovy]
 ----
 dependencies {
-  compile "com.sabre.oss.yare:yare-engine:$yareVersion"
+  compile "com.sabre.oss.yare:yare-serializer-xml:$yareVersion"
 }
 ----
 
-In case you are planning to use XML format of rule, you should bare in mind that `public Rule unmarshal(byte[] bytes)`
-method from `com.sabre.oss.yare.serializer.xml.RuleToXmlConverter` class is not validating unmarshalled rule.
+. For JSON:
+
+_Maven_
+[source, xml]
+----
+<dependency>
+    <groupId>com.sabre.oss.yare</groupId>
+    <artifactId>yare-serializer-json</artifactId>
+    <version>${yare.version}</version>
+</dependency>
+----
+
+_Gradle_
+[source, groovy]
+----
+dependencies {
+  compile "com.sabre.oss.yare:yare-serializer-json:$yareVersion"
+}
+----
+
+In case you are planning to use XML/JSON format of rule, you should bare in mind that `public Rule unmarshal(String value)`
+method is not validating unmarshalled rule.
 This is because you might want to modify such rule after unmarshalling.
 
-You may wonder if it is possible to validate rule originated from XML file. Actually it is possible and fairly easy to do.
+You may wonder if it is possible to validate previously serialized rule. Actually it is possible and fairly easy to do.
 All you have to do is to use `com.sabre.oss.yare.model.validator.DefaultRuleValidator`.
 
-For example.
+In the example we will use XML format. For JSON you need to replace converter.
 
 [source,xml]
 ----
@@ -982,6 +1057,13 @@ class Car {
 ----
 
 WARNING: It is *required* to pass all the custom types we want to marshal during obtaining the `RuleConverter` instance via `RuleToXmlConverter::getInstance(Class<?>... types)` method.
+
+==== JSON
+
+For JSON serialization YARE uses https://github.com/FasterXML/jackson[Jackson].
+In order to customize format please use `com.sabre.oss.yare.serializer.json.RuleToJsonConverter::createObjectMapper` static method.
+It returns preconfigured `ObjectMapper` used by the converter. After your modification you have to create converter using
+`RuleToJsonConverter(ObjectMapper objectMapper)` constructor.
 
 === Rule sets
 In this chapter of User Guide we will cover the topic of rule sets. It is a way of grouping rules to manage execution, so in

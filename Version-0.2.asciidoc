@@ -834,7 +834,7 @@ Rule rule = RuleDsl.ruleBuilder()
 If you try to create above rule with validation enabled, `IllegalStateException` with
 "`[ERROR] Attribute Error: "ruleName" was not specified`" message will be thrown.
 
-==== XML
+==== XML/JSON
 First of all add dependency to appropriate YARE module to your project.
 
 . For XML:

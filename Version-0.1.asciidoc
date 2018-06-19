@@ -1188,6 +1188,3 @@ After studying this User Guide we suggest you to take the following steps to dev
 After you checkout `yare` project, please head to `yare-examples`. It contains
 more complex examples of YARE usage, but not going beyond the scope of this User Guide. What is more, there is
 performance test, so you can verify yourself how fast is YARE.
-
-==== User Guide examples
-All examples presented in this User Guide can be found in `yare-documentation` module of `yare`.

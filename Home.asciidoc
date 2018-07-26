@@ -24,7 +24,7 @@ Beyond the advantages of business rules engines YARE makes its own contribution 
 * YARE allows sequential evaluation, which is useful when it comes to modifying facts during execution
 * YARE allows function evaluation in condition segment of rule
 * YARE is using three-valued logic (true/false/null)
-* YARE provides XML/JSON converters for rules
+* YARE provides XML/JSON/YAML converters for rules
 
 === How it works
 YARE works similarly to database. Rules are equivalent to database queries. Facts can be treated as database
@@ -620,13 +620,15 @@ What is important is that JavaScript can be used for both functions and actions.
 === Rule formats
 Until now we have been using rules created directly using Java DSL.
 
-.YARE allows three methods of rule modeling:
+.YARE allows four methods of rule modeling:
 
 . Java DSL
 
 . XML
 
 . JSON
+
+. YAML
 
 If you decide to create rules using XML or JSON format, we are providing converters allowing marshalling and unmarshalling rules.
 In order to use it please head to `com.sabre.oss.yare.serializer.xml.RuleToXmlConverter` class or
@@ -670,7 +672,7 @@ Rule rule = RuleDsl.ruleBuilder()
         <And>
             <Operator type="less-or-equal">
                 <Value>${flight.price}</Value>
-                <Value type="java.math.BigDecimal">100</Value>
+                <Value type="BigDecimal">100</Value>
             </Operator>
             <Operator type="less">
                 <Function name="getDiffInHours" returnType="java.lang.Long">
@@ -678,7 +680,7 @@ Rule rule = RuleDsl.ruleBuilder()
                         <Value>${flight.dateOfDeparture}</Value>
                     </Parameter>
                 </Function>
-                <Value type="java.lang.Long">24</Value>
+                <Value type="Long">24</Value>
             </Operator>
         </And>
     </Predicate>
@@ -712,7 +714,7 @@ Rule rule = RuleDsl.ruleBuilder()
         "value" : "${flight.price}"
       }, {
         "value" : 100,
-        "type" : "java.math.BigDecimal"
+        "type" : "BigDecimal"
       } ]
     }, {
       "less" : [ {
@@ -741,6 +743,40 @@ Rule rule = RuleDsl.ruleBuilder()
     } ]
   } ]
 }
+----
+
+==== YAML
+[source,yaml]
+----
+attributes:
+- name: "ruleName"
+  value: "Rule matching when flight departs in 24h and it's price is less or equal 100$"
+  type: "String"
+facts:
+- name: "flight"
+  type: "com.sabre.oss.yare.documentation.userguide.Flight"
+predicate:
+  and:
+  - less-or-equal:
+    - value: "${flight.price}"
+    - value: 100
+      type: "BigDecimal"
+  - less:
+    - function:
+        name: "getDiffInHours"
+        returnType: "Long"
+        parameters:
+        - name: "date"
+          value: "${flight.dateOfDeparture}"
+    - value: 24
+      type: "Long"
+actions:
+- name: collect
+  parameters:
+  - name: "context"
+    value: "${ctx}"
+  - name: "fact"
+    value: "${flight}"
 ----
 
 === Simplified type aliases
@@ -793,6 +829,7 @@ Following aliases are available by default:
 | `void`                | `void`
 
 | `ZonedDateTime`       | `java.time.ZonedDateTime`
+| `BigDecimal`          | `java.math.BigDecimal`
 
 | `List`                | `java.util.List`
 | `Map`                 | `java.util.Map`
@@ -834,7 +871,7 @@ Rule rule = RuleDsl.ruleBuilder()
 If you try to create above rule with validation enabled, `IllegalStateException` with
 "`[ERROR] Attribute Error: "ruleName" was not specified`" message will be thrown.
 
-==== XML/JSON
+==== XML/JSON/YAML
 First of all add dependency to appropriate YARE module to your project.
 
 . For XML:
@@ -857,7 +894,7 @@ dependencies {
 }
 ----
 
-. For JSON:
+. For JSON/YAML:
 
 _Maven_
 [source, xml]
@@ -877,7 +914,7 @@ dependencies {
 }
 ----
 
-In case you are planning to use XML/JSON format of rule, you should bare in mind that `public Rule unmarshal(String value)`
+In case you are planning to use XML/JSON/YAML format of rule, you should bare in mind that `public Rule unmarshal(String value)`
 method is not validating unmarshalled rule.
 This is because you might want to modify such rule after unmarshalling.
 
@@ -1058,11 +1095,12 @@ class Car {
 
 WARNING: It is *required* to pass all the custom types we want to marshal during obtaining the `RuleConverter` instance via `RuleToXmlConverter::getInstance(Class<?>... types)` method.
 
-==== JSON
+==== JSON/YAML
 
-For JSON serialization YARE uses https://github.com/FasterXML/jackson[Jackson].
-In order to customize format please use `com.sabre.oss.yare.serializer.json.RuleToJsonConverter::createObjectMapper` static method.
-It returns preconfigured `ObjectMapper` used by the converter. After your modification you have to create converter using
+For JSON/YAML serialization YARE uses https://github.com/FasterXML/jackson[Jackson].
+In order to customize format please use
+`com.sabre.oss.yare.serializer.json.RuleToJsonConverter::createObjectMapper` static method for JSON and `com.sabre.oss.yare.serializer.json.RuleToYamlConverter::createObjectMapper`
+static method for YAML. It returns preconfigured `ObjectMapper` used by the converter. After your modification you have to create converter using
 `RuleToJsonConverter(ObjectMapper objectMapper)` constructor.
 
 === Rule sets

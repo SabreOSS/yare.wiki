@@ -975,6 +975,87 @@ level (ERROR/WARNING/INFO), as well as String with message code (e.g. "`rule.att
 
 TIP: To avoid runtime errors caused by inappropriate rule format, validate each rule as shown above.
 
+=== JSON Schema validation
+Sometimes there is a need to validate JSON rule syntactically. YARE uses http://json-schema.org/[JSON Schema]
+to describe rule format. It can be found in `/yare-serializer/yare-serializer-json/src/main/resources/schema/v0.1/yare-rules.json` file.
+What is more, YARE comes with the schema validation tool to make analyzing syntax errors easier.
+
+In order to use it just add the following dependency to `yare-serializer-json` module:
+
+_Maven_
+[source, xml]
+----
+<dependency>
+    <groupId>com.sabre.oss.yare</groupId>
+    <artifactId>yare-serializer-json</artifactId>
+    <version>${yare.version}</version>
+</dependency>
+----
+
+_Gradle_
+[source, groovy]
+----
+dependencies {
+  compile "com.sabre.oss.yare:yare-serializer-json:$yareVersion"
+}
+----
+
+Now, let's validate some JSON rule as an example:
+[source, json]
+----
+{
+  "attributes": [
+    {
+      "name": "ruleName",
+      "value": "Name of the rule",
+      "type": "String"
+    }
+  ],
+  "predicate": {
+    "equal": [
+      {
+        "value": true,
+        "type": "Boolean"
+      },
+      {
+        "function": {
+          "name": "FUNCTION_NAME",
+          "returnType": "Boolean",
+          "parameters": [
+            {
+              "name": "PARAMETER_NAME",
+              "value": 100
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "name": "ACTION_NAME",
+      "parameters": [
+        {
+          "name": "PARAMETER_NAME",
+          "value": 100,
+          "type": "BigDecimal"
+        }
+      ]
+    }
+  ]
+}
+----
+
+Using validator is that simple:
+[source, java]
+----
+JsonSchemaValidator validator = new JsonSchemaValidator();
+SchemaValidationResults results = validator.validate(jsonRule);
+----
+
+As a result we get `SchemaValidationResults` containing every schema violation. In this case we will receive the following
+message `"#: required key [facts] not found"`.
+
 === Operands in rules
 
 All of the above examples use build-in supported types' objects as arguments of operators, function or actions.

@@ -977,7 +977,7 @@ TIP: To avoid runtime errors caused by inappropriate rule format, validate each 
 
 === JSON Schema validation
 Sometimes there is a need to validate JSON rule syntactically. YARE uses http://json-schema.org/[JSON Schema]
-to describe rule format. It can be found in `/yare-serializer/yare-serializer-json/src/main/resources/schema/v0.1/yare-rules.json` file.
+to describe rule format. It can be found in `/yare-serializer/yare-serializer-json/src/main/resources/schema/v1.0/yare-rules.json` file.
 What is more, YARE comes with the schema validation tool to make analyzing syntax errors easier.
 
 In order to use it just add the following dependency to `yare-serializer-json` module:

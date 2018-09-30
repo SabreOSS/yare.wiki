@@ -1056,6 +1056,58 @@ SchemaValidationResults results = validator.validate(jsonRule);
 As a result we get `SchemaValidationResults` containing every schema violation. In this case we will receive the following
 message `"#: required key [facts] not found"`.
 
+=== XSD validation
+The above also applies to XML rule format. YARE uses XSD to define XML rule structure. Schema can be found in `/yare-serializer/yare-serializer-xml/src/main/resources/schema/v1.0/yare-rules.xsd` file. 
+As in the case of JSON Schema, YARE comes with XSD validation utilities.
+
+First step to take advantage of this feature, is to add dependency to `yare-serializer-xml` module:
+
+_Maven_
+[source, xml]
+----
+<dependency>
+    <groupId>com.sabre.oss.yare</groupId>
+    <artifactId>yare-serializer-xml</artifactId>
+    <version>${yare.version}</version>
+</dependency>
+----
+
+_Gradle_
+[source, groovy]
+----
+dependencies {
+  compile "com.sabre.oss.yare:yare-serializer-xml:$yareVersion"
+}
+----
+
+As an example let's validate such XML rule:
+[source, xml]
+----
+<yare:Rule xmlns:yare="http://www.sabre.com/schema/oss/yare/rules/v1">
+    <yare:Attribute name="attributeName">
+        <yare:Value>attributeValue</yare:Value>
+    </yare:Attribute>
+    <yare:Fact name="fact" type="Object"/>
+    <yare:Action name="actionName">
+        <yare:Parameter name="parameterName">
+            <yare:Value type="BigDecimal">100</yare:Value>
+        </yare:Parameter>
+    </yare:Action>
+</yare:Rule>
+----
+
+Last but not least, we need to validate our input:
+[source, java]
+----
+Xsd validator = new XsdValidator();
+SchemaValidationResults results = validator.validate(xmlRule);
+----
+
+As a result we get `SchemaValidationResults` containing every schema violation. In this case we will receive the following
+message `"cvc-complex-type.2.4.a: Invalid content was found starting with element 'yare:Action'. One of '{\"http://www.sabre.com/schema/oss/yare/rules/v1\":Fact, \"http://www.sabre.com/schema/oss/yare/rules/v1\":Predicate}' is expected."` with specific location (row, column) of the error.
+
+IMPORTANT: Every single XML rule unmarshalling operation is preceded by schema validation.
+
 === Operands in rules
 
 All of the above examples use build-in supported types' objects as arguments of operators, function or actions.
@@ -1069,7 +1121,7 @@ Let's list them all:
 | `java.lang.Integer`       | `Integer`       | `21682653`
 | `java.lang.Long`          | `Long`          | `1910928874`
 | `java.lang.String`        | `String`        | `any string`
-| `java.math.BigDecimal`    |                 | `-123.20`
+| `java.math.BigDecimal`    | `BigDecimal`    | `-123.20`
 | `java.time.ZonedDateTime` | `ZonedDateTime` | `2012-12-02T11:15:00+00:00`
 
 |===

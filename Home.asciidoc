@@ -1476,6 +1476,48 @@ IMPORTANT: If you are planning to depend on modifying facts during execution, yo
 ==== Working example
 Executing this example is similar to previous ones, where we haven't used rule sets.
 
+=== Stopping evaluation of facts
+
+In order to control flow of facts processing, there is an optional action parameter `EngineController` available.
+The `EngineController` exposes a method `closeSession()`. When method is called within an action,
+the whole procession of fact is stopped and current result is returned.
+
+.EngineController registration
+[source, java]
+----
+List<Rule> rules = Collections.singletonList(RuleDsl.ruleBuilder()
+        .name("Should match airline when airline name equal given")
+        .fact("airline", Airline.class)
+        .predicate(
+                equal(
+                        value("${airline.name}"),
+                        value("Lufthansa")
+                )
+        )
+        .action("collectUpToTwoMatchFacts",
+                param("facts", value("${ctx}")),
+                param("fact", value("${airline}")),
+                param("engineController", value("${engineController}")))
+        .build())
+----
+
+.Example action
+[source, java]
+----
+public class CloseSessionTestAction {
+    private static final int MAX_FACTS = 2;
+
+    public void collect(List<Airline> facts, Airline fact, EngineController engineController) {
+        facts.add(fact);
+        if (facts.size() == MAX_FACTS) {
+            engineController.closeSession();
+        }
+    }
+}
+----
+
+In this example evaluation will be stopped after `MAX_FACTS` of facts is collected.
+
 === Multi-type fact input
 In previous examples we have used collections of facts of the same type as an input. YARE allows to use multi-type ones as well.
 If you provide YARE with input of multi-type facts collection and there will be many facts of the same type,

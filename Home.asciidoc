@@ -835,6 +835,8 @@ Following aliases are available by default:
 | `Map`                 | `java.util.Map`
 | `Set`                 | `java.util.Set`
 
+| `Expression.Undefined`| `com.sabre.oss.yare.core.model.Expression$Undefined`
+
 |===
 
 === Rule validation
